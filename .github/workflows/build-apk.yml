@@ -64,15 +64,18 @@ jobs:
           echo "status=$STATUS" >> "$GITHUB_OUTPUT"
           exit $STATUS
 
-      - name: Persist Gradle build log on failure
+      - name: Report build error as a check run
         if: failure()
         run: |
-          cp /tmp/gradle-build.log build-log.txt
-          git config user.name "github-actions" && git config user.email "github-actions@github.com"
-          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git add build-log.txt
-          git commit -m "ci: persist Gradle build log [ci skip]" || true
-          git push origin HEAD || true
+          LOG=$(tail -c 9000 /tmp/gradle-build.log)
+          gh api -X POST /repos/${{ github.repository }}/check-runs \
+            -f name="gradle-build-log" \
+            -f head_branch="${{ github.ref_name }}" \
+            -f head_sha="${{ github.sha }}" \
+            -f status=completed \
+            -f conclusion=failure \
+            -f "output[title]=Gradle build failed" \
+            -f "output[summary]=### Gradle build failed\n\`\`\`\n$LOG\n\`\`\`" > /dev/null
 
       - name: Upload debug APK artifact
         if: success()
