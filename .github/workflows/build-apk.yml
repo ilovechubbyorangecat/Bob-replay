@@ -68,14 +68,14 @@ jobs:
         if: failure()
         run: |
           LOG=$(tail -c 9000 /tmp/gradle-build.log)
-          gh api -X POST /repos/${{ github.repository }}/check-runs \
-            -f name="gradle-build-log" \
-            -f head_branch="${{ github.ref_name }}" \
-            -f head_sha="${{ github.sha }}" \
-            -f status=completed \
-            -f conclusion=failure \
-            -f "output[title]=Gradle build failed" \
-            -f "output[summary]=### Gradle build failed\n\`\`\`\n$LOG\n\`\`\`" > /dev/null
+          ESC=${LOG//$'\n'/\\n}
+          ESC=${ESC//\"/\\\"}
+          BODY="{\"name\":\"gradle-build-log\",\"head_branch\":\"${{ github.ref_name }}\",\"head_sha\":\"${{ github.sha }}\",\"status\":\"completed\",\"conclusion\":\"failure\",\"output\":{\"title\":\"Gradle build failed\",\"summary\":\"### Gradle build failed\\n\\n${ESC}\"}}"
+          curl -fsS -X POST "https://api.github.com/repos/${{ github.repository }}/check-runs" \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
+            -d "$BODY" > /dev/null 2>&1 || echo "check report failed"
 
       - name: Upload debug APK artifact
         if: success()
