@@ -28,11 +28,12 @@ import java.util.Locale;
 
 /**
  * Floating overlay UI service. Shows a small panel on top of other apps (e.g.
- * Geometry Dash) with Record / Stop / Load / Play controls for replays.
+ * Geometry Dash) with Record / Stop / Save / Load / Play controls for replays.
  *
- * <p>Requires the SYSTEM_ALERT_WINDOW overlay permission, which the user grants
- * via Settings &gt; Special app access &gt; Display over other apps (see
- * MainActivity).
+ * <p>Recording captures taps via the accessibility service; STOP ends the
+ * session and SAVE persists it to a timestamped .replay file. Requires the
+ * SYSTEM_ALERT_WINDOW overlay permission (granted via Settings &gt; Special app
+ * access &gt; Display over other apps, see MainActivity).
  */
 public class OverlayService extends Service {
     private WindowManager wm;
@@ -83,6 +84,7 @@ public class OverlayService extends Service {
 
         panel.findViewById(R.id.btn_record).setOnClickListener(v -> onRecord());
         panel.findViewById(R.id.btn_stop).setOnClickListener(v -> onStop());
+        panel.findViewById(R.id.btn_save).setOnClickListener(v -> onSave());
         panel.findViewById(R.id.btn_load_last).setOnClickListener(v -> onLoadLast());
         panel.findViewById(R.id.btn_play_last).setOnClickListener(v -> onPlayLast());
         panel.findViewById(R.id.btn_close).setOnClickListener(v -> stopSelf());
@@ -132,11 +134,27 @@ public class OverlayService extends Service {
             updateStatus("Idle");
             return;
         }
+        toast(getString(R.string.toast_recorded, events.size()));
+        updateStatus("Stopped: " + events.size() + " events (press Save)");
+    }
+
+    /** Save the most recently recorded events (or the last loaded replay) with a timestamped name. */
+    private void onSave() {
+        List<InputEvent> events = lastLoaded != null ? lastLoaded : MacroService.instance != null
+                ? MacroService.instance.currentEvents() : null;
+        if (events == null || events.isEmpty()) {
+            toast(getString(R.string.toast_no_replay));
+            return;
+        }
         String name = "replay_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
         try {
             store.save(name, events);
+            lastLoaded = events;
             toast(getString(R.string.toast_saved, name));
             updateStatus("Saved: " + name);
+            if (MacroService.instance != null) {
+                MacroService.instance.setLastLoaded(events);
+            }
         } catch (Exception e) {
             toast("Save failed: " + e.getMessage());
         }
