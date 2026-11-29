@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Bob Replay</string>
+
+    <string name="status_unknown">Status: unknown</string>
+    <string name="status_overlay_on">Overlay: running</string>
+    <string name="status_overlay_off">Overlay: stopped</string>
+    <string name="status_acc_off">Accessibility service: not enabled</string>
+    <string name="status_acc_on">Accessibility service: connected</string>
+
+    <string name="action_grant_overlay">Grant overlay permission</string>
+    <string name="action_open_accessibility">Open accessibility settings</string>
+    <string name="action_start_overlay">Start floating overlay</string>
+    <string name="action_refresh">Refresh replay list</string>
+    <string name="action_play_selected">Play selected replay</string>
+
+    <string name="label_replays">Saved replays</string>
+    <string name="replay_empty">(no saved replays)</string>
+
+    <string name="overlay_title">Bob Replay</string>
+    <string name="btn_record">Record</string>
+    <string name="btn_stop">Stop</string>
+    <string name="btn_load_last">Load last</string>
+    <string name="btn_play_last">Play last</string>
+    <string name="btn_close">Close</string>
+    <string name="toast_acc_required">Enable \"Bob Replay\" in Settings &gt; Accessibility first</string>
+    <string name="toast_overlay_perm_missing">Overlay permission not granted</string>
+    <string name="toast_saved">Replay saved: %1$s</string>
+    <string name="toast_recorded">Recorded %1$d events</string>
+    <string name="toast_playing">Playing %1$d events</string>
+    <string name="toast_no_replay">No replay loaded</string>
+    <string name="toast_gd_detected">Geometry Dash detected</string>
+    <string name="toast_gd_not_detected">Geometry Dash not in foreground</string>
+
+    <string name="accessibility_description">Records Geometry Dash tap events and plays them back as synthetic gestures.</string>
+</resources>
