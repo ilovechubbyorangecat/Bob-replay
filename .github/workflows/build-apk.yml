@@ -15,6 +15,8 @@ jobs:
     name: Assemble debug APK + run tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      checks: write
 
     steps:
       - name: Checkout repository
@@ -71,11 +73,13 @@ jobs:
           ESC=${LOG//$'\n'/\\n}
           ESC=${ESC//\"/\\\"}
           BODY="{\"name\":\"gradle-build-log\",\"head_branch\":\"${{ github.ref_name }}\",\"head_sha\":\"${{ github.sha }}\",\"status\":\"completed\",\"conclusion\":\"failure\",\"output\":{\"title\":\"Gradle build failed\",\"summary\":\"### Gradle build failed\\n\\n${ESC}\"}}"
-          curl -fsS -X POST "https://api.github.com/repos/${{ github.repository }}/check-runs" \
+          HTTP=$(curl -fsS -o /tmp/check-report.out -w "%{http_code}" -X POST "https://api.github.com/repos/${{ github.repository }}/check-runs" \
             -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             -H "Content-Type: application/json" \
-            -d "$BODY" > /dev/null 2>&1 || echo "check report failed"
+            -d "$BODY")
+          echo "check-run HTTP: $HTTP"
+          cat /tmp/check-report.out 2>/dev/null || true
 
       - name: Upload debug APK artifact
         if: success()
