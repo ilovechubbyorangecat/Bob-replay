@@ -13,9 +13,9 @@ Daemon will be stopped at the end of the build
 Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
-> Task :app:javaPreCompileDebug
-> Task :app:checkDebugAarMetadata
 > Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:javaPreCompileDebug
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
@@ -36,13 +36,13 @@ Recommendation: remove package="com.bobreplay" from the source AndroidManifest.x
 > Task :app:processDebugUnitTestJavaRes NO-SOURCE
 > Task :app:preReleaseBuild UP-TO-DATE
 > Task :app:javaPreCompileRelease
-> Task :app:processDebugManifestForPackage
 > Task :app:checkReleaseAarMetadata
 > Task :app:generateReleaseResValues
 > Task :app:mapReleaseSourceSetPaths
 > Task :app:generateReleaseResources
 > Task :app:mergeReleaseResources
 > Task :app:packageReleaseResources
+> Task :app:processDebugManifestForPackage
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
 > Task :app:parseReleaseLocalResources
@@ -55,43 +55,29 @@ Recommendation: remove package="com.bobreplay" from the source AndroidManifest.x
 > Task :app:processReleaseManifest
 > Task :app:preReleaseUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileReleaseUnitTest
+> Task :app:processReleaseManifestForPackage
 > Task :app:processReleaseJavaRes NO-SOURCE
 > Task :app:processReleaseUnitTestJavaRes NO-SOURCE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:processDebugResources
 > Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:checkDebugDuplicateClasses
+> Task :app:processReleaseResources
+> Task :app:processDebugResources
+> Task :app:mergeDebugJavaResource
+> Task :app:desugarDebugFileDependencies
 
 > Task :app:compileDebugJavaWithJavac FAILED
-/home/runner/work/Bob-replay/Bob-replay/app/src/main/java/com/bobreplay/playback/ReplayPlayer.java:4: error: cannot find symbol
-import android.view.GestureDescription;
-                   ^
-  symbol:   class GestureDescription
-  location: package android.view
-/home/runner/work/Bob-replay/Bob-replay/app/src/main/java/com/bobreplay/playback/ReplayPlayer.java:100: error: cannot find symbol
-    public static GestureDescription gestureForStep(Step step) {
-                  ^
-  symbol:   class GestureDescription
-  location: class ReplayPlayer
-/home/runner/work/Bob-replay/Bob-replay/app/src/main/java/com/bobreplay/playback/ReplayPlayer.java:103: error: package GestureDescription does not exist
-        GestureDescription.StrokeDescription stroke =
-                          ^
-/home/runner/work/Bob-replay/Bob-replay/app/src/main/java/com/bobreplay/playback/ReplayPlayer.java:104: error: package GestureDescription does not exist
+/home/runner/work/Bob-replay/Bob-replay/app/src/main/java/com/bobreplay/playback/ReplayPlayer.java:103: error: incompatible types: float[] cannot be converted to Path
                 new GestureDescription.StrokeDescription(events, 0, step.holdMs);
-                                      ^
-/home/runner/work/Bob-replay/Bob-replay/app/src/main/java/com/bobreplay/playback/ReplayPlayer.java:105: error: package GestureDescription does not exist
-        GestureDescription.Builder builder = new GestureDescription.Builder();
-                          ^
-/home/runner/work/Bob-replay/Bob-replay/app/src/main/java/com/bobreplay/playback/ReplayPlayer.java:105: error: package GestureDescription does not exist
-        GestureDescription.Builder builder = new GestureDescription.Builder();
-                                                                   ^
-/home/runner/work/Bob-replay/Bob-replay/app/src/main/java/com/bobreplay/accessibility/MacroService.java:79: error: incompatible types: void cannot be converted to boolean
-                gotBounds = event.getSource().getBoundsInScreen(bounds);
-                                                               ^
+                                                         ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-7 errors
-
-> Task :app:processReleaseManifestForPackage
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+1 error
 
 FAILURE: Build failed with an exception.
 
@@ -290,5 +276,5 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
 
 
-BUILD FAILED in 23s
-29 actionable tasks: 29 executed
+BUILD FAILED in 30s
+35 actionable tasks: 35 executed
