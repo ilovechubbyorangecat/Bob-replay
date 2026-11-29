@@ -59,18 +59,20 @@ jobs:
         id: build
         run: |
           set +e
-          gradle --no-daemon --console=plain test assembleDebug > /tmp/gradle-build.log 2>&1
+          gradle --no-daemon --console=plain --stacktrace test assembleDebug > /tmp/gradle-build.log 2>&1
           STATUS=$?
           echo "status=$STATUS" >> "$GITHUB_OUTPUT"
           exit $STATUS
 
-      - name: Upload Gradle build log on failure
+      - name: Persist Gradle build log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-build-log
-          path: /tmp/gradle-build.log
-          retention-days: 1
+        run: |
+          cp /tmp/gradle-build.log build-log.txt
+          git config user.name "github-actions" && git config user.email "github-actions@github.com"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git add build-log.txt
+          git commit -m "ci: persist Gradle build log [ci skip]" || true
+          git push origin HEAD || true
 
       - name: Upload debug APK artifact
         if: success()
