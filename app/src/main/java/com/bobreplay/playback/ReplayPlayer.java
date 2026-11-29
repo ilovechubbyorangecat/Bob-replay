@@ -46,48 +46,59 @@ public class ReplayPlayer {
      * Convert recorded events into playback steps.
      *
      * <p>A TAP becomes one touch at (x, y) held for DEFAULT_TAP_HOLD_MS. A DOWN
-     * followed by a matching UP becomes a hold of exactly the recorded duration.
-     * Delays between consecutive steps preserve the original timing.
+     * followed by a matching UP becomes a hold whose step starts at the DOWN
+     * time and holds for exactly the recorded duration. Delays between
+     * consecutive steps preserve the original timing.
      */
     public static List<Step> plan(List<InputEvent> events) {
         List<Step> steps = new ArrayList<>(events.size());
-        long prevTimeNanos = 0;
+        long prevEventTimeNanos = 0;
         Long downStartNanos = null;
+        long downDelayMs = 0;
         float downX = 0f;
         float downY = 0f;
 
         for (int i = 0; i < events.size(); i++) {
             InputEvent e = events.get(i);
-            long delayMs = nanosToMs(e.timeNanos - prevTimeNanos);
-            prevTimeNanos = e.timeNanos;
 
             switch (e.type) {
                 case TAP:
-                    steps.add(new Step(delayMs, e.x, e.y, DEFAULT_TAP_HOLD_MS));
+                    steps.add(new Step(
+                            nanosToMs(e.timeNanos - prevEventTimeNanos),
+                            e.x, e.y, DEFAULT_TAP_HOLD_MS));
+                    prevEventTimeNanos = e.timeNanos;
                     break;
                 case DOWN:
                     downStartNanos = e.timeNanos;
+                    downDelayMs = nanosToMs(e.timeNanos - prevEventTimeNanos);
                     downX = e.x;
                     downY = e.y;
-                    // the UP event will emit the actual step
+                    prevEventTimeNanos = e.timeNanos;
+                    // the matching UP event emits the actual step
                     break;
                 case UP:
                     if (downStartNanos != null) {
                         long holdMs = nanosToMs(e.timeNanos - downStartNanos);
-                        steps.add(new Step(delayMs, downX, downY, Math.max(holdMs, 40)));
+                        steps.add(new Step(downDelayMs, downX, downY, Math.max(holdMs, 40)));
                         downStartNanos = null;
                     } else {
-                        steps.add(new Step(delayMs, e.x, e.y, DEFAULT_TAP_HOLD_MS));
+                        steps.add(new Step(
+                                nanosToMs(e.timeNanos - prevEventTimeNanos),
+                                e.x, e.y, DEFAULT_TAP_HOLD_MS));
                     }
+                    prevEventTimeNanos = e.timeNanos;
                     break;
                 case MOVE:
-                    steps.add(new Step(delayMs, e.x, e.y, 0));
+                    steps.add(new Step(
+                            nanosToMs(e.timeNanos - prevEventTimeNanos),
+                            e.x, e.y, 0));
+                    prevEventTimeNanos = e.timeNanos;
                     break;
             }
         }
         // an unmatched DOWN turns into a tap
         if (downStartNanos != null) {
-            steps.add(new Step(0, downX, downY, DEFAULT_TAP_HOLD_MS));
+            steps.add(new Step(downDelayMs, downX, downY, DEFAULT_TAP_HOLD_MS));
         }
         return steps;
     }
