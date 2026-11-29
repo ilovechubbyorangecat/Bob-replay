@@ -55,8 +55,22 @@ jobs:
           restore-keys: |
             gradle-8.10-
 
-      - name: Run unit tests and assemble debug APK
-        run: gradle --no-daemon --console=plain test assembleDebug
+      - name: Run unit tests and assemble debug APK (capture output)
+        id: build
+        run: |
+          set +e
+          gradle --no-daemon --console=plain test assembleDebug > /tmp/gradle-build.log 2>&1
+          STATUS=$?
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          exit $STATUS
+
+      - name: Upload Gradle build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: /tmp/gradle-build.log
+          retention-days: 1
 
       - name: Upload debug APK artifact
         if: success()
