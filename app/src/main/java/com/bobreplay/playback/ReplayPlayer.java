@@ -1,7 +1,6 @@
 package com.bobreplay.playback;
 
-import android.graphics.PointF;
-import android.view.GestureDescription;
+import android.accessibilityservice.GestureDescription;
 
 import com.bobreplay.input.InputEvent;
 
@@ -94,7 +93,7 @@ public class ReplayPlayer {
 
     /**
      * Build an accessibility gesture stroke for one step. The stroke presses the
-     * finger at (x, y) for holdMs milliseconds, which GD registers as a tap/hold.
+     * finger at (x, y) for holdMs milliseconds, which GD receives as a tap/hold.
      * Requires API 24+.
      */
     public static GestureDescription gestureForStep(Step step) {

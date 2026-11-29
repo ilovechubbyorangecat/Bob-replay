@@ -14,7 +14,6 @@ import android.widget.Toast;
 
 import com.bobreplay.input.InputEvent;
 import com.bobreplay.playback.ReplayPlayer;
-import com.bobreplay.store.ReplayStore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,7 +75,8 @@ public class MacroService extends AccessibilityService {
             android.graphics.Rect bounds = new android.graphics.Rect();
             boolean gotBounds = false;
             if (event.getSource() != null) {
-                gotBounds = event.getSource().getBoundsInScreen(bounds);
+                event.getSource().getBoundsInScreen(bounds);
+                gotBounds = !bounds.isEmpty();
                 event.getSource().recycle();
             }
             if (gotBounds) {
