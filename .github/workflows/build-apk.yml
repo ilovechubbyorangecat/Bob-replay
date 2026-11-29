@@ -26,32 +26,34 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Set up Android SDK
-        uses: crazy-max/ghaction-android-sdk@v3
-        with:
-          api-level: 34
-          build-tools: 34.0.0
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4.0.4
+
+      - name: Install Android platform and build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Write local.properties (sdk.dir)
         run: echo "sdk.dir=$ANDROID_HOME" > "$GITHUB_WORKSPACE/local.properties"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: 8.10
+      - name: Install Gradle 8.10
+        run: |
+          GRADLE_VERSION=8.10
+          mkdir -p /opt/gradle && cd /opt/gradle
+          curl -fsSL -o gradle.zip "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+          unzip -q gradle.zip
+          rm gradle.zip
+          echo "GRADLE_HOME=/opt/gradle/gradle-${GRADLE_VERSION}" >> "$GITHUB_ENV"
+          echo "/opt/gradle/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
 
-      - name: Cache Gradle dependencies
+      - name: Cache Gradle dependency caches
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper/dists
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle') }}
+          path: ~/.gradle/caches
+          key: gradle-8.10-${{ hashFiles('**/*.gradle') }}
           restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      - name: Accept Android SDK licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+            gradle-8.10-
 
       - name: Run unit tests and assemble debug APK
         run: gradle --no-daemon --console=plain test assembleDebug
