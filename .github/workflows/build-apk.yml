@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      checks: write
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -66,20 +66,15 @@ jobs:
           echo "status=$STATUS" >> "$GITHUB_OUTPUT"
           exit $STATUS
 
-      - name: Report build error as a check run
+      - name: Persist Gradle build log on failure
         if: failure()
         run: |
-          LOG=$(tail -c 9000 /tmp/gradle-build.log)
-          ESC=${LOG//$'\n'/\\n}
-          ESC=${ESC//\"/\\\"}
-          BODY="{\"name\":\"gradle-build-log\",\"head_branch\":\"${{ github.ref_name }}\",\"head_sha\":\"${{ github.sha }}\",\"status\":\"completed\",\"conclusion\":\"failure\",\"output\":{\"title\":\"Gradle build failed\",\"summary\":\"### Gradle build failed\\n\\n${ESC}\"}}"
-          HTTP=$(curl -fsS -o /tmp/check-report.out -w "%{http_code}" -X POST "https://api.github.com/repos/${{ github.repository }}/check-runs" \
-            -H "Authorization: Bearer ${{ github.token }}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "Content-Type: application/json" \
-            -d "$BODY")
-          echo "check-run HTTP: $HTTP"
-          cat /tmp/check-report.out 2>/dev/null || true
+          cp /tmp/gradle-build.log build-log.txt
+          git config user.name "github-actions" && git config user.email "github-actions@github.com"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git add build-log.txt
+          git commit -m "ci: persist Gradle build log [ci skip]" || true
+          git push origin HEAD || true
 
       - name: Upload debug APK artifact
         if: success()
