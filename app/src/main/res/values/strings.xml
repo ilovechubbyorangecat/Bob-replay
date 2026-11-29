@@ -19,6 +19,7 @@
     <string name="overlay_title">Bob Replay</string>
     <string name="btn_record">Record</string>
     <string name="btn_stop">Stop</string>
+    <string name="btn_save">Save</string>
     <string name="btn_load_last">Load last</string>
     <string name="btn_play_last">Play last</string>
     <string name="btn_close">Close</string>
